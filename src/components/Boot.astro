@@ -1,0 +1,271 @@
+---
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = ui[Astro.props.lang];
+---
+
+<div class="boot" data-boot aria-hidden="true">
+  <div class="command"><span>$ boot 10bashi</span></div>
+  <div class="lines">
+    <div class="line"></div>
+    <div class="line line-split"></div>
+  </div>
+  <svg class="mark" viewBox="0 0 512 512">
+    <circle class="mark-ring" cx="256" cy="256" r="227.5" transform="rotate(-90 256 256)" />
+    <g class="mark-ten">
+      <path d="M145 196V316" stroke-width="40" />
+      <rect x="256.5" y="151.5" width="114" height="210" rx="57" stroke-width="33" />
+    </g>
+    <path class="slash slash-pink" d="M266 295L362 216" />
+    <path class="slash slash-cyan" d="M266 295L362 216" />
+    <path class="slash slash-main" d="M266 295L362 216" />
+  </svg>
+  <div class="skip">{t.skip}</div>
+</div>
+
+<style>
+  .boot {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow: hidden;
+    background: var(--bg-raised);
+    cursor: pointer;
+  }
+
+  :global(html.booting) .boot {
+    display: block;
+    animation: boot-out 3.6s linear forwards;
+  }
+
+  .command {
+    position: absolute;
+    top: 44px;
+    left: var(--gutter);
+    font-family: var(--pixel);
+    color: var(--accent);
+  }
+
+  .command span {
+    display: block;
+    width: 15ch;
+    overflow: hidden;
+    white-space: nowrap;
+    animation: boot-type 3.6s steps(15) forwards;
+  }
+
+  .lines {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    animation: boot-lines 3.6s linear forwards;
+  }
+
+  .line {
+    height: 2px;
+    background: var(--accent);
+    animation: boot-shift 0.16s step-end infinite;
+  }
+
+  .line-split {
+    width: 46%;
+    height: 3px;
+    margin: 9px 0 0 28%;
+    box-shadow:
+      -14px -2px 0 #bd547e,
+      16px 3px 0 #41bacc;
+    animation: boot-shift 0.27s step-end infinite reverse;
+  }
+
+  .mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 190px;
+    height: 190px;
+    translate: -50% -50%;
+    fill: none;
+    stroke: var(--text);
+    stroke-linecap: round;
+  }
+
+  .mark-ring {
+    stroke-width: 45;
+    stroke-dasharray: 1430;
+    animation: boot-draw 3.6s ease-out forwards;
+  }
+
+  .mark-ten {
+    animation: boot-in 3.6s linear forwards;
+  }
+
+  .mark {
+    overflow: visible;
+  }
+
+  .slash {
+    stroke-width: 31;
+    opacity: 0;
+    animation: boot-slash 3.6s linear forwards;
+  }
+
+  .slash-main {
+    stroke: var(--accent);
+  }
+
+  /* Two colored copies trail the slash for a split-signal look. */
+  .slash-pink,
+  .slash-cyan {
+    animation-name: boot-slash-trail;
+  }
+
+  .slash-pink {
+    stroke: #bd547e;
+    animation-delay: 45ms;
+  }
+
+  .slash-cyan {
+    stroke: #41bacc;
+    animation-delay: 90ms;
+  }
+
+  .skip {
+    position: absolute;
+    bottom: 32px;
+    width: 100%;
+    padding: 0 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @keyframes boot-shift {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-7%);
+    }
+    50% {
+      transform: translateX(5%);
+    }
+    75% {
+      transform: translateX(-2%);
+    }
+  }
+
+  @keyframes boot-out {
+    0%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes boot-lines {
+    0%,
+    28% {
+      opacity: 1;
+    }
+    42%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes boot-draw {
+    0%,
+    28% {
+      stroke-dashoffset: 1430;
+    }
+    58%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes boot-in {
+    0%,
+    50% {
+      opacity: 0;
+      transform: translateX(0);
+    }
+    53% {
+      opacity: 1;
+      transform: translateX(-14px);
+    }
+    57% {
+      opacity: 0.25;
+      transform: translateX(10px);
+    }
+    62%,
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes boot-slash {
+    0%,
+    60% {
+      opacity: 0;
+      transform: translate(-300px, 247px);
+    }
+    61% {
+      opacity: 1;
+      transform: translate(-300px, 247px);
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.25, 1);
+    }
+    72% {
+      opacity: 1;
+      transform: translate(20px, -16px);
+    }
+    77%,
+    100% {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+  }
+
+  @keyframes boot-slash-trail {
+    0%,
+    60% {
+      opacity: 0;
+      transform: translate(-300px, 247px);
+    }
+    61% {
+      opacity: 0.55;
+      transform: translate(-300px, 247px);
+      animation-timing-function: cubic-bezier(0.2, 0.8, 0.25, 1);
+    }
+    72% {
+      opacity: 0.55;
+      transform: translate(20px, -16px);
+    }
+    78%,
+    100% {
+      opacity: 0;
+      transform: translate(0, 0);
+    }
+  }
+
+  @keyframes boot-type {
+    0%,
+    6% {
+      width: 0;
+    }
+    34%,
+    100% {
+      width: 15ch;
+    }
+  }
+</style>

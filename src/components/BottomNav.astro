@@ -1,0 +1,78 @@
+---
+import { accents } from '../config';
+import { localePath, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  active: 'root' | 'apps' | 'contact' | 'none';
+}
+
+const { lang, active } = Astro.props;
+const t = ui[lang];
+const home = localePath(lang, '/');
+const items = [
+  { id: 'root', label: t.navRoot, href: home },
+  { id: 'apps', label: t.navApps, href: `${home}#apps` },
+  { id: 'contact', label: t.navContact, href: `${home}#contact` },
+];
+---
+
+<nav aria-label="Main">
+  {
+    items.map((item) => (
+      <a href={item.href} data-nav={item.id} aria-current={item.id === active ? 'page' : undefined}>
+        {item.label}
+      </a>
+    ))
+  }
+  <button type="button" data-accent-cycle title={t.changeColor}>
+    ~/10bashi --color=<span class="accent" data-accent-name>{accents[0].name}</span>
+  </button>
+</nav>
+
+<style>
+  nav {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 4vw, 48px);
+    width: 100%;
+    height: var(--nav-height);
+    padding: 0 var(--gutter);
+    border-top: 1px solid var(--line);
+    background: var(--bg-raised);
+  }
+
+  a {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    border-top: 2px solid transparent;
+    color: var(--muted);
+  }
+
+  a[aria-current] {
+    border-top-color: var(--accent);
+    color: var(--text);
+  }
+
+  button {
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--pixel);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    button {
+      display: none;
+    }
+  }
+</style>

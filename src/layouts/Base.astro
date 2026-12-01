@@ -1,0 +1,84 @@
+---
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '@fontsource/silkscreen/400.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Boot from '../components/Boot.astro';
+import BottomNav from '../components/BottomNav.astro';
+import Header from '../components/Header.astro';
+import { accents, track } from '../config';
+import { languages, localePath, ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  route: string;
+  title?: string;
+  description?: string;
+  active?: 'root' | 'apps' | 'contact' | 'none';
+  /** Show the intro on the first visit of a session. */
+  intro?: boolean;
+  noindex?: boolean;
+}
+
+const { lang, route, title, description, active = 'none', intro = false, noindex = false } = Astro.props;
+const t = ui[lang];
+const pageTitle = title ? `${title} · 10bashi` : '10bashi · Bartosz Abramowicz';
+const url = (code: Lang) => new URL(localePath(code, route), Astro.site).href;
+const socialImage = new URL('/og.png', Astro.site).href;
+---
+
+<!doctype html>
+<html lang={lang} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? t.description} />
+    <meta name="theme-color" content="#0d0f0e" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description ?? t.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:image" content={socialImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={url(lang)} />}
+    {!noindex && languages.map((code) => <link rel="alternate" hreflang={code} href={url(code)} />)}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" type="application/xml" />
+    <ClientRouter />
+    <!-- Runs before the first paint, so neither the color nor the intro flickers. -->
+    <script is:inline define:vars={{ accents, intro }}>
+      const root = document.documentElement;
+      try {
+        const saved = accents.find((accent) => accent.name === localStorage.getItem('accent'));
+        if (saved) root.style.setProperty('--accent', saved.value);
+      } catch {}
+      // The intro belongs to the first page load only, not to later page changes.
+      if (!window.introChecked) {
+        window.introChecked = true;
+        try {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (intro && !reduced && !location.hash && !sessionStorage.getItem('booted')) {
+            sessionStorage.setItem('booted', '1');
+            root.classList.add('booting');
+          }
+        } catch {}
+      }
+    </script>
+  </head>
+  <body>
+    {intro && <Boot lang={lang} />}
+    <Header lang={lang} route={route} replay={intro} />
+    <main>
+      <slot />
+    </main>
+    <BottomNav lang={lang} active={active} />
+    {track && <audio data-audio src={track.src} preload="none" loop transition:persist="music"></audio>}
+    <script>
+      import '../scripts/site';
+    </script>
+  </body>
+</html>

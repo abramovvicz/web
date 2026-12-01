@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Support from '../../../components/Support.astro';
+import Wishes from '../../../components/Wishes.astro';
+import { getApps, type App } from '../../../apps';
+import { languages, localePath, ui, type Lang } from '../../../i18n';
+import Base from '../../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    languages.map(async (lang) =>
+      (await getApps(lang)).map((app) => ({
+        params: { lang: lang === 'en' ? undefined : lang, slug: app.slug },
+        props: { code: lang, app },
+      })),
+    ),
+  );
+  return paths.flat();
+}
+
+interface Props {
+  code: Lang;
+  app: App;
+}
+
+const { code: lang, app } = Astro.props;
+const t = ui[lang];
+const { data } = app.entry;
+const { Content } = await render(app.entry);
+---
+
+<Base lang={lang} route={`/apps/${app.slug}/`} title={data.title} description={data.summary} active="apps">
+  <article>
+    <a class="muted" href={`${localePath(lang, '/')}#apps`}>← {t.back}</a>
+    <h1 class="title">{data.title}/</h1>
+    <p class="muted">{data.platform} · {data.status}</p>
+    {data.screenshots.length > 0 && (
+      <div class="screenshots">
+        {data.screenshots.map((shot) => (
+          <Image src={shot.src} alt={shot.alt} widths={[320, 640]} sizes="(max-width: 640px) 70vw, 200px" />
+        ))}
+      </div>
+    )}
+    <div class="body">
+      <Content />
+    </div>
+    {data.repo && <p><a class="accent" href={data.repo}>github →</a></p>}
+    {data.wanted.length > 0 && <Wishes lang={lang} app={app.slug} platforms={data.wanted} />}
+    <Support lang={lang} />
+  </article>
+</Base>
+
+<style>
+  article {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    max-width: 640px;
+  }
+
+  .screenshots {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    padding-bottom: 8px;
+    overflow-x: auto;
+  }
+
+  .screenshots :global(img) {
+    flex: 0 0 auto;
+    width: min(200px, 70vw);
+    height: auto;
+    align-self: flex-start;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+  }
+
+  .body {
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .body :global(:is(p, ul)) {
+    margin: 16px 0 0;
+  }
+
+  .body :global(ul) {
+    padding-left: 20px;
+  }
+
+  .body :global(a) {
+    color: var(--accent);
+  }
+</style>

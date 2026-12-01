@@ -1,0 +1,9 @@
+# Addresses of the previous WordPress site.
+/portfolio                /archive/        301
+/portfolio/               /archive/        301
+/portfolio/page/*         /archive/        301
+/portfolio/:id            /archive/:id/    301
+/portfolio/:id/           /archive/:id/    301
+/portfolio_category/*     /archive/    301
+/contact                  /#contact    301
+/contact/                 /#contact    301

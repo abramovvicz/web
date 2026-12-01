@@ -1,0 +1,42 @@
+---
+import { support } from '../config';
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = ui[Astro.props.lang];
+---
+
+<div id="support">
+  {
+    support.length > 0 ? (
+      <>
+        <p class="soft">{t.supportText}</p>
+        <div class="links">
+          {support.map((item) => (
+            <a class="button button-accent" href={item.url} rel="noopener">{item.label}</a>
+          ))}
+        </div>
+      </>
+    ) : (
+      <p class="muted">{t.supportSoon}</p>
+    )
+  }
+</div>
+
+<style>
+  div[id] {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-margin-top: 24px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

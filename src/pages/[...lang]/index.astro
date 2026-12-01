@@ -1,0 +1,138 @@
+---
+import Apps from '../../components/Apps.astro';
+import Player from '../../components/Player.astro';
+import Support from '../../components/Support.astro';
+import { contact } from '../../config';
+import { langFromParam, langParams, ui } from '../../i18n';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return langParams.map((params) => ({ params }));
+}
+
+const lang = langFromParam(Astro.params.lang);
+const t = ui[lang];
+const links = [
+  { label: 'email', href: `mailto:${contact.email}` },
+  { label: 'github', href: contact.github },
+  { label: 'linkedin', href: contact.linkedin },
+  { label: 'cv', href: contact.cv },
+].filter((link) => link.href);
+---
+
+<Base lang={lang} route="/" active="root" intro>
+  <section class="hero" data-spy>
+    <div class="about">
+      <h1 class="prompt">&gt; whoami</h1>
+      {t.about.map((paragraph) => <p>{paragraph}</p>)}
+      <div class="actions">
+        <a class="button button-accent" href="#support">{t.coffee}</a>
+        <a class="button" href="#apps">{t.seeApps}</a>
+      </div>
+    </div>
+    <div class="music">
+      <Player lang={lang} />
+    </div>
+  </section>
+
+  <Apps lang={lang} />
+
+  <section id="contact">
+    <div class="hello">
+      <h2 class="title">&gt; say hello</h2>
+      <p class="soft">{t.helloText}</p>
+      <ul>
+        {links.map((link) => <li><a class="accent" href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="support">
+      <Support lang={lang} />
+    </div>
+  </section>
+
+  <footer class="muted">© {new Date().getFullYear()} barto abramowicz</footer>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+  }
+
+  .about {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .music {
+    flex: 1 1 280px;
+    align-self: flex-end;
+    max-width: 360px;
+    margin-left: auto;
+  }
+
+  #contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 32px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 24px;
+  }
+
+  .hello {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li a {
+    display: inline-block;
+    padding: 12px 0;
+  }
+
+  .support {
+    max-width: 360px;
+  }
+
+  @media (min-width: 720px) {
+    .hello p {
+      white-space: nowrap;
+    }
+
+    .support {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .support :global(.links) {
+      justify-content: flex-end;
+    }
+  }
+
+  footer {
+    font-size: 12px;
+  }
+</style>

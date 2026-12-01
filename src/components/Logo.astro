@@ -1,0 +1,140 @@
+---
+// "10BASHI" lettering redrawn from the original logo. Every 10 s the slash
+// flies through the zero and a ring draws itself around "10".
+---
+
+<svg class="logo" viewBox="540 12 1250 400" aria-hidden="true">
+  <circle class="ring" cx="744" cy="212" r="175" transform="rotate(-90 744 212)" />
+  <path d="M647 163V262" />
+  <rect x="746" y="125" width="96" height="174" rx="48" />
+  <g class="slash"><path d="M756 244L833 180" /></g>
+  <g class="rest">
+    <path d="M943 151H996C1032 151 1032 212 996 212H988M996 212C1032 212 1032 272 996 272H943V151" />
+    <path d="M1185 156L1245 272H1125Z" />
+    <path d="M1397 157C1384 147 1351 148 1351 180C1351 212 1408 211 1408 243C1408 276 1368 280 1351 261" />
+    <path d="M1513 151V272M1573 151V272M1513 212H1573" />
+    <path d="M1676 151V158M1676 207V272" />
+  </g>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    width: clamp(184px, 22vw, 262px);
+    height: auto;
+    overflow: visible;
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 34;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ring {
+    stroke-width: 40;
+    stroke-dasharray: 1100;
+    opacity: 0;
+    animation: logo-ring 10s ease-in-out infinite;
+  }
+
+  .slash {
+    animation: logo-slash 10s ease-in-out infinite;
+  }
+
+  .slash path {
+    stroke: var(--accent);
+    stroke-width: 30;
+  }
+
+  .rest {
+    animation: logo-rest 10s ease-in-out infinite;
+  }
+
+  /* Start the cycle only once the intro is gone. */
+  :global(html.booting) .ring,
+  :global(html.booting) .slash,
+  :global(html.booting) .rest {
+    animation: none;
+  }
+
+  @keyframes logo-slash {
+    0%,
+    12% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+    18% {
+      transform: translate(154px, -128px);
+      opacity: 0;
+    }
+    18.1% {
+      transform: translate(-230px, 191px);
+      opacity: 0;
+    }
+    22% {
+      opacity: 1;
+    }
+    28% {
+      transform: translate(14px, -12px);
+      opacity: 1;
+    }
+    31%,
+    100% {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes logo-ring {
+    0%,
+    40% {
+      stroke-dashoffset: 1100;
+      opacity: 0;
+    }
+    41% {
+      opacity: 1;
+    }
+    52%,
+    76% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    85.8% {
+      stroke-dashoffset: -1100;
+      opacity: 1;
+    }
+    86% {
+      stroke-dashoffset: -1100;
+      opacity: 0;
+    }
+    87%,
+    100% {
+      stroke-dashoffset: 1100;
+      opacity: 0;
+    }
+  }
+
+  /* "BASHI" steps aside to make room for the ring. */
+  @keyframes logo-rest {
+    0%,
+    37% {
+      transform: translate(0px, 0px);
+    }
+    46%,
+    83% {
+      transform: translate(80px, 0px);
+    }
+    92%,
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring,
+    .slash,
+    .rest {
+      animation: none;
+    }
+  }
+</style>

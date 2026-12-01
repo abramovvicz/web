@@ -1,0 +1,6 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Hands the login header to PHP on servers that would otherwise drop it.
+RewriteEngine On
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "export ASTRO_TELEMETRY_DISABLED=1; . \"$HOME/.nvm/nvm.sh\" && nvm exec npm run dev -- --port 4321"
+      ],
+      "port": 4321
+    }
+  ]
+}

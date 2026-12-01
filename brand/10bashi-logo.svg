@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1930 545" width="1930" height="545" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+  <g id="mark">
+    <circle cx="273" cy="272" r="244" stroke-width="48"/>
+    <path d="M154 206V334" stroke-width="42"/>
+    <rect x="273" y="158" width="124" height="222" rx="62" stroke-width="36"/>
+    <path d="M286 322L384 237" stroke-width="32"/>
+  </g>
+  <g id="10bashi" stroke-width="34">
+    <path d="M647 163V262"/>
+    <rect x="746" y="125" width="96" height="174" rx="48"/>
+    <path d="M756 244L833 180" stroke-width="28"/>
+    <path d="M943 151H996C1032 151 1032 212 996 212H988M996 212C1032 212 1032 272 996 272H943V151"/>
+    <path d="M1185 156L1245 272H1125Z"/>
+    <path d="M1397 157C1384 147 1351 148 1351 180C1351 212 1408 211 1408 243C1408 276 1368 280 1351 261"/>
+    <path d="M1513 151V272M1573 151V272M1513 212H1573"/>
+    <path d="M1676 151V158M1676 207V272"/>
+  </g>
+  <g id="barto-abramovvicz" stroke-width="18">
+    <path d="M640 370H663C678 370 678 397 662 397H657M662 397C680 397 680 423 663 423H640V370"/>
+    <path d="M751 374L775 423H727Z"/>
+    <path d="M831 423V370H852C869 370 869 398 852 398H831M850 398L862 423"/>
+    <path d="M916 370H967M941 370V423"/>
+    <circle cx="1048" cy="396" r="27"/>
+    <path d="M1174 374L1198 423H1150Z"/>
+    <path d="M1234 370H1255C1270 370 1270 397 1255 397H1250M1255 397C1272 397 1272 423 1256 423H1234V370"/>
+    <path d="M1306 423V370H1327C1344 370 1344 398 1327 398H1306M1325 398L1337 423"/>
+    <path d="M1397 374L1421 423H1373ZM1421 423L1445 374L1470 423M1487 374L1511 423H1466Z"/>
+    <circle cx="1568" cy="396" r="27"/>
+    <path d="M1638 370H1682L1660 420ZM1712 370H1756L1734 420Z"/>
+    <path d="M1792 370V423"/>
+    <path d="M1855 377C1842 364 1815 372 1815 396C1815 421 1842 429 1855 416"/>
+    <path d="M1885 370H1915L1885 423H1916"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+---
+import { ui } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+const t = ui.en;
+---
+
+<Base lang="en" route="/" title="404" noindex>
+  <article>
+    <h1 class="title">&gt; cd: 404</h1>
+    <p>{t.notFound}</p>
+    <p><a class="accent" href="/">{t.home} →</a></p>
+  </article>
+</Base>
+
+<style>
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 40vh;
+  }
+</style>

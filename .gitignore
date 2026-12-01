@@ -1,0 +1,10 @@
+node_modules/
+dist/
+# Full-size files saved from the old site and the old CV: local backup only.
+originals/
+# Local database of the click counter.
+10bashi-data/
+.astro/
+.env
+.env.*
+.claude/settings.local.json

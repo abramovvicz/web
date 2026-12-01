@@ -1,0 +1,94 @@
+---
+import { languages, localePath, ui, type Lang } from '../i18n';
+import Logo from './Logo.astro';
+
+interface Props {
+  lang: Lang;
+  /** Path of this page without the language prefix, e.g. "/archive/". */
+  route: string;
+  replay?: boolean;
+}
+
+const { lang, route, replay = false } = Astro.props;
+const t = ui[lang];
+---
+
+<header>
+  <button class="brand" type="button" data-accent-cycle title={t.changeColor} aria-label={`10bashi: ${t.changeColor}`}>
+    <Logo />
+  </button>
+  <div class="controls">
+    {replay && <button class="control replay" type="button" data-replay>{t.replay}</button>}
+    <nav class="languages" aria-label="Language">
+      {
+        languages.map((code) => (
+          <a
+            class="control"
+            href={localePath(code, route)}
+            hreflang={code}
+            lang={code}
+            aria-current={code === lang ? 'true' : undefined}
+            aria-label={code === lang ? undefined : t.switchLang}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding: 20px var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    /* The viewBox leaves room for the ring on the left of the lettering. */
+    margin-left: -16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .controls,
+  .languages {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .control[aria-current] {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .replay {
+    padding: 0 16px;
+    color: var(--text);
+  }
+
+  @media (max-width: 640px) {
+    .replay {
+      display: none;
+    }
+  }
+</style>

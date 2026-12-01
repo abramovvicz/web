@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import { langFromParam, langParams, localePath, ui } from '../../../i18n';
+import Base from '../../../layouts/Base.astro';
+import { getWorks } from '../../../works';
+
+export function getStaticPaths() {
+  return langParams.map((params) => ({ params }));
+}
+
+const lang = langFromParam(Astro.params.lang);
+const t = ui[lang];
+const works = await getWorks();
+const categories = [...new Set(works.map((work) => work.data.category))];
+---
+
+<Base lang={lang} route="/archive/" title="design archive" description={t.archiveSummary} active="apps">
+  <section>
+    <div class="intro">
+      <a class="muted" href={`${localePath(lang, '/')}#apps`}>← {t.back}</a>
+      <h1 class="title">{t.archiveName}</h1>
+      <p class="soft">{t.archiveSummary}</p>
+    </div>
+    <div class="filters" role="group" aria-label={t.filterLabel}>
+      <button type="button" data-filter="all" aria-pressed="true">{t.all}</button>
+      {categories.map((category) => (
+        <button type="button" data-filter={category} aria-pressed="false">{t.categories[category]}</button>
+      ))}
+    </div>
+    <ul>
+      {works.map((work, index) => (
+        <li data-category={work.data.category}>
+          <a href={localePath(lang, `/archive/${work.id}/`)}>
+            <Image
+              class:list={['thumb', { tall: work.images[0].height > work.images[0].width * 1.4 }]}
+              src={work.images[0]}
+              alt=""
+              widths={[360, 640, 900]}
+              sizes="(max-width: 640px) 100vw, 420px"
+              loading={index < 6 ? 'eager' : 'lazy'}
+            />
+            <span class="caption">
+              <span><span class="muted">#{work.id}</span>&nbsp; <span class="accent">{work.data.title[lang]}</span></span>
+              <span class="muted">{t.categories[work.data.category]}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .filters button {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--muted);
+  }
+
+  .filters button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  li a {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+
+  li a:hover {
+    text-decoration: none;
+  }
+
+  li a:hover .thumb {
+    border-color: var(--accent);
+  }
+
+  .thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .tall {
+    object-position: top;
+  }
+
+  .caption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+</style>

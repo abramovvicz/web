@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import { getApps } from '../apps';
+import { localePath, ui, type Lang } from '../i18n';
+import { getWorks } from '../works';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const [featured, ...others] = await getApps(lang);
+const number = (index: number) => String(index).padStart(2, '0');
+const works = await getWorks();
+const archiveCover = (works.find((work) => work.id === '022') ?? works[0]).images[0];
+const side = [
+  ...others.map(({ slug, entry }) => ({
+    name: `${entry.data.title}/`,
+    summary: entry.data.summary,
+    href: localePath(lang, `/apps/${slug}/`),
+    cover: entry.data.screenshots[0]?.src,
+  })),
+  // Shown only while there is a single app, so the grid keeps its shape.
+  ...(others.length === 0 ? [{ name: '[next-app]/', summary: t.comingSoon, href: undefined, cover: undefined }] : []),
+  { name: t.archiveName, summary: t.archiveSummary, href: localePath(lang, '/archive/'), cover: archiveCover },
+];
+---
+
+<section id="apps">
+  <h2 class="title">&gt; ls apps/</h2>
+  <div class="grid">
+    {
+      featured && (
+        <article class="featured">
+          <a href={localePath(lang, `/apps/${featured.slug}/`)} tabindex="-1" aria-hidden="true">
+            <div class="cover">
+              {featured.entry.data.screenshots.slice(0, 3).map((shot) => (
+                <Image src={shot.src} alt="" widths={[240, 480, 640]} sizes="(max-width: 640px) 30vw, 220px" loading="lazy" />
+              ))}
+            </div>
+          </a>
+          <div class="caption">
+            <span>
+              <span class="muted">{number(1)}</span>&nbsp;
+              <a class="accent name" href={localePath(lang, `/apps/${featured.slug}/`)}>{featured.entry.data.title}/</a>
+            </span>
+            <span class="muted">{featured.entry.data.platform} · {featured.entry.data.status}</span>
+          </div>
+          <p class="soft">{featured.entry.data.summary}</p>
+        </article>
+      )
+    }
+    <div class="side">
+      {
+        side.map((item, index) => (
+          <article>
+            {item.cover ? (
+              <Image class="thumb" src={item.cover} alt="" widths={[360, 640]} sizes="(max-width: 640px) 100vw, 360px" loading="lazy" />
+            ) : (
+              <div class:list={['thumb', 'placeholder', { dashed: !item.href }]} aria-hidden="true">
+                {item.href ? '▚▚▚' : '+'}
+              </div>
+            )}
+            <div class="caption">
+              <span>
+                <span class="muted">{number(index + 2)}</span>&nbsp;{' '}
+                {item.href ? (
+                  <a class="accent name" href={item.href}>{item.name}</a>
+                ) : (
+                  <span class="accent name">{item.name}</span>
+                )}
+              </span>
+            </div>
+            <p class="soft">{item.summary}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    scroll-margin-top: 24px;
+  }
+
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .featured {
+    flex: 2 1 520px;
+  }
+
+  .side {
+    display: flex;
+    flex: 1 1 280px;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Phone screens side by side, cut off at the bottom of the tile. */
+  .cover {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(8px, 2vw, 24px);
+    height: clamp(220px, 32vw, 380px);
+    padding: clamp(16px, 3vw, 32px) clamp(12px, 3vw, 32px) 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-card);
+  }
+
+  .cover :global(img) {
+    width: calc((100% - 2 * clamp(8px, 2vw, 24px)) / 3);
+    max-width: 220px;
+    height: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+  }
+
+  .side :global(.thumb) {
+    width: 100%;
+    height: 130px;
+    border-radius: 6px;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .thumb {
+    width: 100%;
+    height: 130px;
+    border-radius: 6px;
+  }
+
+  .dashed {
+    border: 1px dashed var(--line-strong);
+    background: transparent;
+  }
+
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .name {
+    font-weight: 700;
+  }
+</style>

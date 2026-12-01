@@ -1,0 +1,41 @@
+---
+import { track } from '../config';
+import { ui, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const t = ui[Astro.props.lang];
+---
+
+<div class="player" data-player data-play={t.play} data-pause={t.pause}>
+  <h2 class="prompt">&gt; play --background</h2>
+  <div class="row">
+    <span class:list={{ muted: !track }}>{track?.title ?? t.noTrack}</span>
+    <button class="button accent" type="button" aria-label={t.musicLabel} disabled={!track}>[ {t.play} ]</button>
+  </div>
+</div>
+
+<style>
+  .player {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  button {
+    min-width: 108px;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+  }
+</style>
